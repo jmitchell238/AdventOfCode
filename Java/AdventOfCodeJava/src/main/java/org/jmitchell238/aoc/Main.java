@@ -18,7 +18,7 @@ import org.jmitchell238.aoc.aoc2023.day12.Day12;
 /**
  * Main entry point for running Advent of Code solutions.
  * <p>
- * By default, runs the current year (2025).
+ * By default, runs the current year (2026).
  * Uncomment other year methods to run previous years' solutions.
  * </p>
  */
@@ -29,10 +29,11 @@ public class Main {
     public static void main(String[] args) throws FileNotFoundException {
         System.out.println("=== Advent of Code Solutions ===\n");
 
-        // Run current year (2025) by default
+        // Run current year (2026) by default
         runCurrentYear();
 
         // Uncomment below to run previous years:
+        // runYear2025();
         // runYear2024();
         // runYear2023();
 
@@ -40,14 +41,30 @@ public class Main {
     }
 
     /**
-     * Runs the current year's Advent of Code solutions (2025).
+     * Runs the current year's Advent of Code solutions (2026).
      */
     private static void runCurrentYear() {
-        runYear2025();
+        runYear2026();
+    }
+
+    /**
+     * Runs all available 2026 Advent of Code solutions.
+     */
+    private static void runYear2026() {
+        System.out.println("🎄 ADVENT OF CODE 2026 🎄");
+        System.out.println("Current Year - Latest Solutions");
+        System.out.println("================================");
+
+        // Day 1
+        System.out.println("Running Day 1...");
+        org.jmitchell238.aoc.aoc2026.day01.Day01.run();
+
+        System.out.println("✅ 2026 COMPLETED");
     }
 
     /**
      * Runs all available 2025 Advent of Code solutions.
+     * Uncomment the call in main() to run these solutions.
      */
     private static void runYear2025() {
         System.out.println("🎄 ADVENT OF CODE 2025 🎄");
