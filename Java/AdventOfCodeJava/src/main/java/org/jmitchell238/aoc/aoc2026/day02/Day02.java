@@ -8,7 +8,7 @@ import java.util.List;
 import org.jmitchell238.aoc.generalutilities.LogLevel;
 
 /**
- * Advent of Code 2026 - Day 2: Title
+ * Advent of Code 2026 - Day 2: Fulminating Farmland
  *
  * <p>Full puzzle text for both parts is in {@code Problem.md} in this folder.
  *
@@ -27,13 +27,15 @@ public class Day02 {
     private static final Boolean DEBUGGING = false;
     private static final Boolean VERBOSE = false;
 
+    private static final String COLORS = "roygbv"; // the repeating track, in order
+
     @SuppressWarnings("unused")
     public static void main(String[] args) {
         run();
     }
 
     public static void run() {
-        System.out.println("\n--- Day 02: Title ---\n");
+        System.out.println("\n--- Day 02: Fulminating Farmland ---\n");
 
         String input = "src/main/java/org/jmitchell238/aoc/aoc2026/day02/input.txt";
 
@@ -83,11 +85,66 @@ public class Day02 {
     // region : Solving (read the data, never modify it)
 
     static long solvePart1(List<String> data) {
-        return -1;
+        String program = String.join("", data); // all lines as one long program
+
+        int current = 0; // the robot starts on red
+        long total = 0;
+
+        for (char instruction : program.toCharArray()) {
+            int target = COLORS.indexOf(instruction);
+            if (target < 0) {
+                throw new IllegalArgumentException("Unknown color in program: " + instruction);
+            }
+            int distance = distanceToNext(current, target);
+            log(LogLevel.DEBUG, DEBUGGING, "Move to " + instruction + ": distance " + distance);
+            total += distance;
+            current = target; // the robot is now standing on that color
+        }
+        return total;
+    }
+
+    /**
+     * Distance from the current color to the NEXT waypoint of the target color.
+     * Same color means a full lap (6), never 0.
+     */
+    static int distanceToNext(int current, int target) {
+        int distance = (target - current + COLORS.length()) % COLORS.length();
+        if (distance == 0) {
+            distance = COLORS.length();
+        }
+        return distance;
     }
 
     static long solvePart2(List<String> data) {
-        return -1;
+        String program = String.join("", data); // all lines as one long program
+
+        // Order no longer matters, only how many of each color we have.
+        int[] counts = new int[COLORS.length()];
+        for (char instruction : program.toCharArray()) {
+            int color = COLORS.indexOf(instruction);
+            if (color < 0) {
+                throw new IllegalArgumentException("Unknown color in program: " + instruction);
+            }
+            counts[color]++;
+        }
+
+        int current = 0; // the robot starts on red
+        long total = 0;
+
+        for (int step = 0; step < program.length(); step++) {
+            // Try the furthest move first: distance 6 (same color) down to 1 (the next color).
+            for (int distance = COLORS.length(); distance >= 1; distance--) {
+                int color = (current + distance) % COLORS.length();
+                if (counts[color] > 0) {
+                    log(LogLevel.DEBUG, DEBUGGING, "Pick " + COLORS.charAt(color) + ": distance " + distance);
+                    counts[color]--;
+                    total += distance;
+                    current = color;
+                    break;
+                }
+            }
+        }
+        return total;
     }
 
     // endregion
