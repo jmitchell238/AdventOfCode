@@ -1,9 +1,9 @@
 package org.jmitchell238.aoc.aoc2026.day02;
 
 import static org.jmitchell238.aoc.aoc2026.utilities.Utilities2026.log;
-import static org.jmitchell238.aoc.aoc2026.utilities.Utilities2026.readFileAndProcessEachLine;
+import static org.jmitchell238.aoc.aoc2026.utilities.Utilities2026.readNonBlankLines;
 
-import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
 import org.jmitchell238.aoc.generalutilities.LogLevel;
 
@@ -12,38 +12,44 @@ import org.jmitchell238.aoc.generalutilities.LogLevel;
  *
  * <p>Full puzzle text for both parts is in {@code Problem.md} in this folder.
  *
- * <p><b>Part 1:</b> (short summary here)
+ * <p><b>Part 1:</b> Waypoints repeat forever in six colors (roygbv) and the robot starts on red. For each
+ * letter in the program, move forward to the NEXT waypoint of that color (same color = a full lap of 6) and
+ * add up every distance. (Example answer: 16.)
  *
- * <p><b>Part 2:</b> (short summary here)
+ * <p><b>Part 2:</b> Same colors, but the order doesn't matter anymore. Use every letter exactly once and
+ * pick the order that makes the totalDistance distance as big as possible. (Example answer: 32.)
  *
- * <p>Structure: {@code parse} reads the file ONCE into a data structure. {@code solvePart1} and
- * {@code solvePart2} only read that data (they never change it), so there is no shared state to reset. The
- * {@code part1(path)} / {@code part2(path)} wrappers exist so tests can call each part with a file path.
+ * <p>parse() reads the file once, then both parts just read from it (nothing gets changed).
+ * part1(path) / part2(path) are only there so the tests can hand in a file path.
  */
-@SuppressWarnings({"java:S106"})
 public class Day02 {
 
-    // Configuration flags
-    private static final Boolean DEBUGGING = false;
-    private static final Boolean VERBOSE = false;
+    // Logging flags (same pattern every day):
+    //   DEBUGGING = the big picture: the parsed data, each result found
+    //   VERBOSE   = the nitty gritty: every line read and every single check along the way
+    // Turn on VERBOSE with a small test map; on the real input it prints millions of lines.
+    // Anything logged inside a hot loop goes through a logXxx helper that returns early when
+    // its flag is off, so the message never even gets built unless I asked for it.
+    private static final boolean DEBUGGING = false;
+    private static final boolean VERBOSE = false;
 
     private static final String COLORS = "roygbv"; // the repeating track, in order
 
     @SuppressWarnings("unused")
-    public static void main(String[] args) {
+    static void main(String[] args) {
         run();
     }
 
     public static void run() {
-        System.out.println("\n--- Day 02: Fulminating Farmland ---\n");
+        log(LogLevel.INFO, true, "--- Day 02: Fulminating Farmland ---");
 
         String input = "src/main/java/org/jmitchell238/aoc/aoc2026/day02/input.txt";
 
         // Parse once, reuse the same data for both parts.
-        List<String> data = parse(input);
+        List<String> programLines = parse(input);
 
-        System.out.println("Part 1: Answer: " + solvePart1(data));
-        System.out.println("Part 2: Answer: " + solvePart2(data));
+        log(LogLevel.INFO, true, "Part 1: Answer: " + solvePart1(programLines));
+        log(LogLevel.INFO, true, "Part 2: Answer: " + solvePart2(programLines));
     }
 
     // region : Wrappers used by the tests (path in -> answer out)
@@ -61,90 +67,82 @@ public class Day02 {
     // region : Parsing (knows nothing about Part 1 or Part 2)
 
     /**
-     * Read the input file once and turn it into whatever data structure both parts need.
-     * Change the return type to fit the puzzle (a Map, a grid, a record, ...).
+     * Read the input file once. The program could be split over more than one line.
      */
     private static List<String> parse(String inputFile) {
-        List<String> lines = new ArrayList<>();
-        readFileAndProcessEachLine(inputFile, line -> {
-            // Log the raw line if verbose logging is enabled
-            log(LogLevel.VERBOSE, VERBOSE, "Read line: " + line);
-
-            if (line.isBlank()) {
-                return; // skip blank lines
-            }
-
-            // Parse the line if needed (e.g., "move north 10")
-            lines.add(line.trim());
-        });
-        return lines;
+        return readNonBlankLines(inputFile, VERBOSE);
     }
 
     // endregion
 
     // region : Solving (read the data, never modify it)
 
-    static long solvePart1(List<String> data) {
-        String program = String.join("", data); // all lines as one long program
+    static long solvePart1(List<String> programLines) {
+        String program = String.join("", programLines); // all lines as one long program
 
-        int current = 0; // the robot starts on red
-        long total = 0;
+        log(LogLevel.DEBUG, DEBUGGING, "Program has " + program.length() + " moves");
 
-        for (char instruction : program.toCharArray()) {
-            int target = COLORS.indexOf(instruction);
-            if (target < 0) {
-                throw new IllegalArgumentException("Unknown color in program: " + instruction);
+        int currentColor = 0; // the robot starts on red
+        long totalDistance = 0;
+
+        for (char colorLetter : program.toCharArray()) {
+            int targetColor = COLORS.indexOf(colorLetter);
+            if (targetColor < 0) {
+                throw new IllegalArgumentException("Unknown color in program: " + colorLetter);
             }
-            int distance = distanceToNext(current, target);
-            log(LogLevel.DEBUG, DEBUGGING, "Move to " + instruction + ": distance " + distance);
-            total += distance;
-            current = target; // the robot is now standing on that color
+            int distance = distanceToNext(currentColor, targetColor);
+            log(LogLevel.VERBOSE, VERBOSE, "Move to " + colorLetter + ": distance " + distance);
+            totalDistance += distance;
+            currentColor = targetColor; // the robot is now standing on that color
         }
-        return total;
+        return totalDistance;
     }
 
     /**
-     * Distance from the current color to the NEXT waypoint of the target color.
+     * Distance from the color the robot is on to the NEXT waypoint of the target color.
      * Same color means a full lap (6), never 0.
      */
-    static int distanceToNext(int current, int target) {
-        int distance = (target - current + COLORS.length()) % COLORS.length();
+    static int distanceToNext(int currentColor, int targetColor) {
+        int distance = (targetColor - currentColor + COLORS.length()) % COLORS.length();
         if (distance == 0) {
             distance = COLORS.length();
         }
         return distance;
     }
 
-    static long solvePart2(List<String> data) {
-        String program = String.join("", data); // all lines as one long program
+    static long solvePart2(List<String> programLines) {
+        String program = String.join("", programLines); // all lines as one long program
 
-        // Order no longer matters, only how many of each color we have.
-        int[] counts = new int[COLORS.length()];
-        for (char instruction : program.toCharArray()) {
-            int color = COLORS.indexOf(instruction);
-            if (color < 0) {
-                throw new IllegalArgumentException("Unknown color in program: " + instruction);
+        // order doesn't matter anymore, only how many of each color we have
+        int[] colorCounts = new int[COLORS.length()];
+        for (char colorLetter : program.toCharArray()) {
+            int colorIndex = COLORS.indexOf(colorLetter);
+            if (colorIndex < 0) {
+                throw new IllegalArgumentException("Unknown color in program: " + colorLetter);
             }
-            counts[color]++;
+            colorCounts[colorIndex]++;
         }
 
-        int current = 0; // the robot starts on red
-        long total = 0;
+        log(LogLevel.DEBUG, DEBUGGING, "Program has " + program.length() + " moves");
 
-        for (int step = 0; step < program.length(); step++) {
-            // Try the furthest move first: distance 6 (same color) down to 1 (the next color).
+        int currentColor = 0; // the robot starts on red
+        long totalDistance = 0;
+
+        for (int move = 0; move < program.length(); move++) {
+            // try the furthest move first: distance 6 (same color) down to 1 (the next color)
             for (int distance = COLORS.length(); distance >= 1; distance--) {
-                int color = (current + distance) % COLORS.length();
-                if (counts[color] > 0) {
-                    log(LogLevel.DEBUG, DEBUGGING, "Pick " + COLORS.charAt(color) + ": distance " + distance);
-                    counts[color]--;
-                    total += distance;
-                    current = color;
+                int landingColor = (currentColor + distance) % COLORS.length();
+                if (colorCounts[landingColor] > 0) {
+                    log(LogLevel.VERBOSE, VERBOSE, "Pick " + COLORS.charAt(landingColor) + ": distance " + distance);
+                    colorCounts[landingColor]--;
+                    totalDistance += distance;
+                    currentColor = landingColor;
                     break;
                 }
             }
         }
-        return total;
+        log(LogLevel.DEBUG, DEBUGGING, "Color counts left (should all be 0): " + Arrays.toString(colorCounts));
+        return totalDistance;
     }
 
     // endregion

@@ -1,9 +1,8 @@
 package org.jmitchell238.aoc.aoc2026.day00;
 
 import static org.jmitchell238.aoc.aoc2026.utilities.Utilities2026.log;
-import static org.jmitchell238.aoc.aoc2026.utilities.Utilities2026.readFileAndProcessEachLine;
+import static org.jmitchell238.aoc.aoc2026.utilities.Utilities2026.readNonBlankLines;
 
-import java.util.ArrayList;
 import java.util.List;
 import org.jmitchell238.aoc.generalutilities.LogLevel;
 
@@ -16,32 +15,35 @@ import org.jmitchell238.aoc.generalutilities.LogLevel;
  *
  * <p><b>Part 2:</b> (short summary here)
  *
- * <p>Structure: {@code parse} reads the file ONCE into a data structure. {@code solvePart1} and
- * {@code solvePart2} only read that data (they never change it), so there is no shared state to reset. The
- * {@code part1(path)} / {@code part2(path)} wrappers exist so tests can call each part with a file path.
+ * <p>parse() reads the file once, then both parts just read from it (nothing gets changed).
+ * part1(path) / part2(path) are only there so the tests can hand in a file path.
  */
-@SuppressWarnings({"java:S106"})
 public class Day00 {
 
-    // Configuration flags
-    private static final Boolean DEBUGGING = false;
-    private static final Boolean VERBOSE = false;
+    // Logging flags (same pattern every day):
+    //   DEBUGGING = the big picture: the parsed data, each result found
+    //   VERBOSE   = the nitty gritty: every line read and every single check along the way
+    // Turn on VERBOSE with a small test map; on the real input it prints millions of lines.
+    // Anything logged inside a hot loop goes through a logXxx helper that returns early when
+    // its flag is off, so the message never even gets built unless I asked for it.
+    private static final boolean DEBUGGING = false;
+    private static final boolean VERBOSE = false;
 
     @SuppressWarnings("unused")
-    public static void main(String[] args) {
+    static void main(String[] args) {
         run();
     }
 
     public static void run() {
-        System.out.println("\n--- Day 00: Title ---\n");
+        log(LogLevel.INFO, true, "--- Day 00: Title ---");
 
         String input = "src/main/java/org/jmitchell238/aoc/aoc2026/day00/input.txt";
 
         // Parse once, reuse the same data for both parts.
         List<String> data = parse(input);
 
-        System.out.println("Part 1: Answer: " + solvePart1(data));
-        System.out.println("Part 2: Answer: " + solvePart2(data));
+        log(LogLevel.INFO, true, "Part 1: Answer: " + solvePart1(data));
+        log(LogLevel.INFO, true, "Part 2: Answer: " + solvePart2(data));
     }
 
     // region : Wrappers used by the tests (path in -> answer out)
@@ -63,19 +65,7 @@ public class Day00 {
      * Change the return type to fit the puzzle (a Map, a grid, a record, ...).
      */
     private static List<String> parse(String inputFile) {
-        List<String> lines = new ArrayList<>();
-        readFileAndProcessEachLine(inputFile, line -> {
-            // Log the raw line if verbose logging is enabled
-            log(LogLevel.VERBOSE, VERBOSE, "Read line: " + line);
-
-            if (line.isBlank()) {
-                return; // skip blank lines
-            }
-
-            // Parse the line if needed (e.g., "move north 10")
-            lines.add(line.trim());
-        });
-        return lines;
+        return readNonBlankLines(inputFile, VERBOSE);
     }
 
     // endregion

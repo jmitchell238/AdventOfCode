@@ -1,7 +1,7 @@
 package org.jmitchell238.aoc.aoc2026.day01;
 
 import static org.jmitchell238.aoc.aoc2026.utilities.Utilities2026.log;
-import static org.jmitchell238.aoc.aoc2026.utilities.Utilities2026.readFileAndProcessEachLine;
+import static org.jmitchell238.aoc.aoc2026.utilities.Utilities2026.readNonBlankLines;
 
 import java.util.HashMap;
 import java.util.List;
@@ -19,33 +19,37 @@ import org.jmitchell238.aoc.generalutilities.LogLevel;
  * <p><b>Part 2:</b> Same input. Multiply together the three IDs that appear least often. (Example answer:
  * 193050.)
  *
- * <p>Structure: {@code parse} reads the file ONCE into a map of ID -> count. {@code solvePart1} and
- * {@code solvePart2} only read that map (they never change it), so there is no shared state to reset. The
- * {@code part1(path)} / {@code part2(path)} wrappers exist so tests can call each part with a file path.
+ * <p>parse() reads the file once into a map of ID -> how many times it shows up, then both parts just
+ * read from it (nothing gets changed). part1(path) / part2(path) are only there so the tests can hand in a
+ * file path.
  */
-@SuppressWarnings({"java:S106"})
 public class Day01 {
 
-    // Configuration flags
-    private static final Boolean DEBUGGING = false;
-    private static final Boolean VERBOSE = false;
+    // Logging flags (same pattern every day):
+    //   DEBUGGING = the big picture: the parsed data, each result found
+    //   VERBOSE   = the nitty gritty: every line read and every single check along the way
+    // Turn on VERBOSE with a small test map; on the real input it prints millions of lines.
+    // Anything logged inside a hot loop goes through a logXxx helper that returns early when
+    // its flag is off, so the message never even gets built unless I asked for it.
+    private static final boolean DEBUGGING = false;
+    private static final boolean VERBOSE = false;
 
     @SuppressWarnings("unused")
-    public static void main(String[] args) {
+    static void main(String[] args) {
         run();
     }
 
     public static void run() {
-        System.out.println("\n--- Day 01: Dusty Shed ---\n");
+        log(LogLevel.INFO, true, "--- Day 01: Dusty Shed ---");
 
         String input = "src/main/java/org/jmitchell238/aoc/aoc2026/day01/input.txt";
 //        String input = "src/test/java/org/jmitchell238/aoc/aoc2026/day01/input_test_part1.txt";
 
         // Parse once, reuse the same counts for both parts.
-        Map<Integer, Integer> occuranceMap = parse(input);
+        Map<Integer, Integer> idCounts = parse(input);
 
-        System.out.println("Part 1: Answer: " + solvePart1(occuranceMap));
-        System.out.println("Part 2: Answer: " + solvePart2(occuranceMap));
+        log(LogLevel.INFO, true, "Part 1: Answer: " + solvePart1(idCounts));
+        log(LogLevel.INFO, true, "Part 2: Answer: " + solvePart2(idCounts));
     }
 
     // region : Wrappers used by the tests (path in -> answer out)
@@ -66,32 +70,28 @@ public class Day01 {
      * Read the input file once and count how many times each ID appears.
      */
     private static Map<Integer, Integer> parse(String inputFile) {
-        // Hashmap to hold each number and the occurences
-        Map<Integer, Integer> occuranceMap = new HashMap<>();
+        // each container ID -> how many times it shows up in the list
+        Map<Integer, Integer> idCounts = new HashMap<>();
 
-        readFileAndProcessEachLine(inputFile, line -> {
-            // Log the raw line if verbose logging is enabled
-            log(LogLevel.VERBOSE, VERBOSE, "Read line: " + line);
-            if (line.isBlank()) {
-                return; // skip trailing blank lines
-            }
-            var number = Integer.parseInt(line.trim());
+        for (String line : readNonBlankLines(inputFile, VERBOSE)) {
+            int containerId = Integer.parseInt(line);
 
-            // Add 1 to this number's count (starting at 0 if we haven't seen it yet)
-            occuranceMap.put(number, occuranceMap.getOrDefault(number, 0) + 1);
-        });
+            // add 1 to this ID's count (starting at 0 if we haven't seen it yet)
+            idCounts.put(containerId, idCounts.getOrDefault(containerId, 0) + 1);
+        }
 
-        return occuranceMap;
+        log(LogLevel.DEBUG, DEBUGGING, "Different IDs: " + idCounts.size());
+        return idCounts;
     }
 
     // endregion
 
     // region : Solving (read the data, never modify it)
 
-    static long solvePart1(Map<Integer, Integer> occuranceMap) {
+    static long solvePart1(Map<Integer, Integer> idCounts) {
         // Find the 3 values with the highest count:
         // sort the map entries by count (highest first) and keep the first 3.
-        List<Map.Entry<Integer, Integer>> topThree = occuranceMap.entrySet().stream()
+        List<Map.Entry<Integer, Integer>> topThree = idCounts.entrySet().stream()
                 .sorted(Map.Entry.<Integer, Integer>comparingByValue().reversed())
                 .limit(3)
                 .toList();
@@ -100,16 +100,16 @@ public class Day01 {
 
         // Multiply the three IDs together. Use long so a big product doesn't overflow.
         long product = 1;
-        for (Map.Entry<Integer, Integer> entry : topThree) {
-            product *= entry.getKey();
+        for (Map.Entry<Integer, Integer> idAndCount : topThree) {
+            product *= idAndCount.getKey();
         }
         return product;
     }
 
-    static long solvePart2(Map<Integer, Integer> occuranceMap) {
+    static long solvePart2(Map<Integer, Integer> idCounts) {
         // Find the 3 values with the least count:
         // sort the map entries by count (lowest first) and keep the first 3.
-        List<Map.Entry<Integer, Integer>> bottomThree = occuranceMap.entrySet().stream()
+        List<Map.Entry<Integer, Integer>> bottomThree = idCounts.entrySet().stream()
                 .sorted(Map.Entry.<Integer, Integer>comparingByValue())
                 .limit(3)
                 .toList();
@@ -118,8 +118,8 @@ public class Day01 {
 
         // Multiply the three IDs together. Use long so a big product doesn't overflow.
         long product = 1;
-        for (Map.Entry<Integer, Integer> entry : bottomThree) {
-            product *= entry.getKey();
+        for (Map.Entry<Integer, Integer> idAndCount : bottomThree) {
+            product *= idAndCount.getKey();
         }
         return product;
     }
