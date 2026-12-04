@@ -1,0 +1,14 @@
+<configuration>
+    <!-- Print just the message to the terminal: no timestamp, thread or class name. -->
+    <appender name="CONSOLE" class="ch.qos.logback.core.ConsoleAppender">
+        <encoder>
+            <pattern>%msg%n</pattern>
+        </encoder>
+    </appender>
+
+    <!-- DEBUG so the DEBUGGING / VERBOSE flags in each Day class actually show up.
+         Those flags still decide what gets logged; this just stops Logback hiding it. -->
+    <root level="DEBUG">
+        <appender-ref ref="CONSOLE"/>
+    </root>
+</configuration>
