@@ -75,6 +75,10 @@ public class Main {
         System.out.println("Running Day 5...");
         org.jmitchell238.aoc.aoc2026.day05.Day05.run();
 
+        // Day 6
+        System.out.println("Running Day 6...");
+        org.jmitchell238.aoc.aoc2026.day06.Day06.run();
+
         System.out.println("✅ 2026 COMPLETED");
     }
 
