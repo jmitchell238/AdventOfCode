@@ -11,28 +11,24 @@ class Day06Tests {
     private static final String REAL_INPUT = "src/main/java/org/jmitchell238/aoc/aoc2026/day06/input.txt";
 
     @Test
-    @Disabled("Answer not known yet")
     void Day06Part1_CalledWithTestInput_ExpectCorrectAnswer() {
         // Arrange
         String day06Part1Input = TEST_DIR + "input_test_part1.txt";
 
         // Assert
-        // TODO: set expected to the real answer and remove @Disabled
-        long expected = -1L;
+        long expected = 6L;
 
         // Act
         assertThat(Day06.part1(day06Part1Input)).isEqualTo(expected);
     }
 
     @Test
-    @Disabled("Answer not known yet")
     void Day06Part1_CalledWithRealInput_ExpectCorrectAnswer() {
         // Arrange
         String day06Part1Input = REAL_INPUT;
 
         // Assert
-        // TODO: set expected to the real answer and remove @Disabled
-        long expected = -1L;
+        long expected = 1352L;
 
         // Act
         assertThat(Day06.part1(day06Part1Input)).isEqualTo(expected);
