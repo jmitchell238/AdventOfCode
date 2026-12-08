@@ -2,7 +2,7 @@ package org.jmitchell238.aoc.aoc2026.day06;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-import org.junit.jupiter.api.Disabled;
+import java.util.Map;
 import org.junit.jupiter.api.Test;
 
 class Day06Tests {
@@ -35,28 +35,26 @@ class Day06Tests {
     }
 
     @Test
-    @Disabled("Answer not known yet")
     void Day06Part2_CalledWithTestInput_ExpectCorrectAnswer() {
         // Arrange
         String day06Part2Input = TEST_DIR + "input_test_part2.txt";
+        Map<Integer, Day06.Point> placements =
+                Map.of(1, new Day06.Point(11, 20), 2, new Day06.Point(10, 22), 3, new Day06.Point(12, 20));
 
         // Assert
-        // TODO: set expected to the real answer and remove @Disabled
-        long expected = -1L;
+        String expected = "12,22";
 
         // Act
-        assertThat(Day06.part2(day06Part2Input)).isEqualTo(expected);
+        assertThat(Day06.part2(day06Part2Input, placements, 7)).isEqualTo(expected);
     }
 
     @Test
-    @Disabled("Answer not known yet")
     void Day06Part2_CalledWithRealInput_ExpectCorrectAnswer() {
         // Arrange
         String day06Part2Input = REAL_INPUT;
 
         // Assert
-        // TODO: set expected to the real answer and remove @Disabled
-        long expected = -1L;
+        String expected = "34,55";
 
         // Act
         assertThat(Day06.part2(day06Part2Input)).isEqualTo(expected);

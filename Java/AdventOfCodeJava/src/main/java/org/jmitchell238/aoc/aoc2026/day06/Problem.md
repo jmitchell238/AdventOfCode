@@ -52,9 +52,25 @@ Analyze the wire connections described in the instruction manual. What is the ID
 ## Part 2
 
 ### Summary
+Part 1 answer: **1352**.
 
-(paste here)
+Now the grid has to be placed on real coordinates. Neighboring lights are 1 apart and the wires
+form squares. Pinning lights 1, 2 and 3 at given coordinates fixes how the grid is rotated and
+flipped. For my input: 1 at `47,30`, 2 at `29,59`, 3 at `56,35`. Give the coordinates of light **2026**.
+
+Example: with 1 at `11,20`, 2 at `10,22` and 3 at `12,20`, light 7 ends up at **`12,22`**.
 
 ### Full text
+Based on your analysis, the Elves start to untangle the giant grid of lights and wires. Directly connected lights are all the same distance apart, and the wires neatly form squares with lights at the corners. However, they quickly realize a new problem: they don't know the correct orientation for the grid!
 
-(paste here)
+Fortunately, the lighting system also comes with a method that can be used to set up the grid in exactly the correct orientation by putting the lights with IDs 1, 2, and 3 at specific coordinates:
+
+- The light with ID `1` goes at coordinates `47,30`.
+- The light with ID `2` goes at coordinates `29,59`.
+- The light with ID `3` goes at coordinates `56,35`.
+
+After flipping and rotating the grid appropriately to line up those lights at the necessary positions, the lighting system is correctly oriented.
+
+In the above example, if you were to instead place the light with ID `1` at `11,20`, place the light with ID `2` at `10,22`, and place the light with ID `3` at `12,20`, then the light with ID `7` would end up at coordinates `12,22`. (This example uses much smaller coordinates for light IDs 1, 2, and 3 because it unfolds into a much smaller shape than your actual input. Your actual input should use the three coordinates in the list above.)
+
+Once the lighting system is correctly positioned, what are the coordinates of the light with ID `2026`?
