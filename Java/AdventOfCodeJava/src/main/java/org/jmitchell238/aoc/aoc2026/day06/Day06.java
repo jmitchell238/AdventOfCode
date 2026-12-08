@@ -38,11 +38,17 @@ public class Day06 {
     private static final boolean DEBUGGING = false;
     private static final boolean VERBOSE = false;
 
+    /**
+     * Lets me run just Day 6 by itself from IntelliJ.
+     */
     @SuppressWarnings("unused")
     static void main(String[] args) {
         run();
     }
 
+    /**
+     * Runs Day 6 on my real input: parses it once and prints both answers.
+     */
     public static void run() {
         log(LogLevel.INFO, true, "--- Day 06: Obscured Airfield ---");
 
@@ -57,10 +63,16 @@ public class Day06 {
 
     // region : Wrappers used by the tests (path in -> answer out)
 
+    /**
+     * Part 1 straight from a file. The tests use this so they can hand in a path.
+     */
     public static long part1(String inputFile) {
         return solvePart1(parse(inputFile));
     }
 
+    /**
+     * Part 2 straight from a file. The tests use this so they can hand in a path.
+     */
     public static long part2(String inputFile) {
         return solvePart2(parse(inputFile));
     }
@@ -69,6 +81,15 @@ public class Day06 {
 
     // region : Solving (read the data, never modify it)
 
+    /**
+     * Finds the light in the exact middle of the grid.
+     * <p>
+     * I find the 4 corners, run a BFS from each one, and the middle light is the only
+     * one that's the same number of steps away from all 4 corners.
+     *
+     * @param wires each light and the lights it's wired to
+     * @return the ID of the middle light, or -1 if I didn't find one
+     */
     static long solvePart1(Map<Integer, Set<Integer>> wires) {
         List<Integer> corners = findCorners(wires);
 
@@ -89,6 +110,9 @@ public class Day06 {
         return -1;
     }
 
+    /**
+     * Part 2 (not written yet).
+     */
     static long solvePart2(Map<Integer, Set<Integer>> wires) {
         return -1;
     }
@@ -98,8 +122,10 @@ public class Day06 {
     // region : Parsing (knows nothing about Part 1 or Part 2)
 
     /**
-     * Read the input file once and turn it into whatever data structure both parts need.
-     * Change the return type to fit the puzzle (a Map, a grid, a record, ...).
+     * Reads the instruction manual into a map of light -> the lights it's wired to.
+     * <p>
+     * Each line looks like {@code 5-7,6,2}. A wire goes both ways, so I add it to both
+     * lights' sets (7 is wired to 5 just as much as 5 is wired to 7).
      */
     private static Map<Integer, Set<Integer>> parse(String inputFile) {
         Map<Integer, Set<Integer>> wires = new HashMap<>();
@@ -127,7 +153,12 @@ public class Day06 {
 
     // region : Helpers
 
-    /** Corners are the only lights with exactly 2 wires, and a square grid has exactly 4. */
+    /**
+     * Finds the 4 corner lights.
+     * <p>
+     * Corners are the only lights with exactly 2 wires (inside lights have 4, edges have 3),
+     * and a square grid always has exactly 4 of them, so I stop once I have 4.
+     */
     private static List<Integer> findCorners(Map<Integer, Set<Integer>> wires) {
         List<Integer> corners = new ArrayList<>();
 
@@ -146,6 +177,11 @@ public class Day06 {
         return corners;
     }
 
+    /**
+     * Checks if this light is the same number of steps from every corner.
+     * <p>
+     * I grab its steps from the first corner and make sure every other corner matches.
+     */
     private static boolean isSameStepsFromEveryCorner(List<Map<Integer, Integer>> stepsFromEachCorner, int light) {
         int firstCornerSteps = stepsFromEachCorner.getFirst().get(light);
 
@@ -163,8 +199,15 @@ public class Day06 {
     // region : BFS (breadth first search)
 
     /**
-     * Ripple out from one light and count how many steps it takes to reach every other light.
-     * Returns light -> steps from start.
+     * BFS (breadth first search): counts the steps from start to every light.
+     * <p>
+     * It works like a ripple in a pond. Start is 0 steps, its neighbors are 1, their new
+     * neighbors are 2, and so on. The queue is the line of lights waiting to have their
+     * neighbors checked, and since new lights go to the back of the line it goes one ring at a time.
+     *
+     * @param wires each light and the lights it's wired to
+     * @param start the light to ripple out from
+     * @return light -> steps from start
      */
     private static Map<Integer, Integer> stepsFrom(Map<Integer, Set<Integer>> wires, int start) {
         Map<Integer, Integer> steps = new HashMap<>();
@@ -188,6 +231,9 @@ public class Day06 {
         return steps;
     }
 
+    /**
+     * If a light already has a step count, I've seen it already and its count is already the shortest.
+     */
     private static boolean haveNotSeenThisNeighbor(Map<Integer, Integer> steps, int neighbor) {
         return !steps.containsKey(neighbor);
     }
